@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blackjack 21</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px;
+}
+h1{
+  font-size:2.2rem;
+  background:linear-gradient(90deg,#f0c040,#e74c3c,#f0c040);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:5px;
+  letter-spacing:3px;
+}
+.subtitle{font-size:0.85rem;color:#888;margin-bottom:20px;letter-spacing:2px;}
+.scoreboard{
+  display:flex;gap:30px;
+  margin-bottom:20px;
+  background:rgba(255,255,255,0.05);
+  padding:10px 30px;
+  border-radius:50px;
+  border:1px solid rgba(255,255,255,0.1);
+}
+.scoreboard div{text-align:center;}
+.scoreboard .label{font-size:0.7rem;color:#888;text-transform:uppercase;letter-spacing:1px;}
+.scoreboard .val{font-size:1.4rem;font-weight:bold;}
+.val.w{color:#2ecc71;} .val.l{color:#e74c3c;} .val.d{color:#f0c040;}
+.zone{
+  width:100%;max-width:600px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:15px;
+  padding:20px;
+  margin-bottom:12px;
+}
+.zone-title{
+  font-size:0.75rem;color:#888;
+  text-transform:uppercase;letter-spacing:2px;
+  margin-bottom:10px;
+  display:flex;justify-content:space-between;
+}
+.points{
+  background:rgba(255,255,255,0.1);
+  padding:2px 10px;border-radius:20px;
+  font-weight:bold;color:#f0c040;
+}
+.cards{display:flex;gap:10px;flex-wrap:wrap;min-height:120px;justify-content:center;}
+.card{
+  width:80px;height:115px;
+  border-radius:10px;
+  background:#fff;color:#222;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  padding:8px;
+  font-weight:bold;
+  box-shadow:0 4px 15px rgba(0,0,0,0.3);
+  animation:dealCard 0.3s ease-out;
+  position:relative;
+}
+.card.red{color:#e74c3c;}
+.card .top{font-size:0.85rem;text-align:left;}
+.card .center{font-size:2rem;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;}
+.card .bottom{font-size:0.85rem;text-align:right;transform:rotate(180deg);}
+.card.hidden-card{
+  background:linear-gradient(135deg,#2c3e50,#34495e);
+  color:transparent;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 5px,rgba(255,255,255,0.05) 5px,rgba(255,255,255,0.05) 10px);
+}
+.card.hidden-card .top,.card.hidden-card .center,.card.hidden-card .bottom{color:transparent;}
+@keyframes dealCard{from{transform:translateY(-30px) scale(0.8);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+.actions{display:flex;gap:12px;justify-content:center;margin:15px 0;flex-wrap:wrap;}
+.btn{
+  padding:14px 35px;
+  border:none;border-radius:12px;
+  font-size:1rem;font-weight:bold;
+  cursor:pointer;
+  letter-spacing:1px;
+  transition:all 0.2s;
+  text-transform:uppercase;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(0,0,0,0.3);}
+.btn:active{transform:translateY(0);}
+.btn-hit{background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;}
+.btn-stand{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;}
+.btn-new{background:linear-gradient(135deg,var(--gold,#f0c040),#d4a030);color:#1a1a1a;}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.result-banner{
+  text-align:center;padding:18px;
+  border-radius:15px;font-size:1.4rem;
+  font-weight:900;letter-spacing:3px;
+  margin:15px auto;max-width:600px;width:100%;
+  animation:popIn 0.4s ease-out;
+  display:none;
+}
+@keyframes popIn{from{transform:scale(0.7);opacity:0;}50%{transform:scale(1.05);}to{transform:scale(1);opacity:1;}}
+.result-banner.win{background:linear-gradient(135deg,rgba(46,204,113,0.25),rgba(39,174,96,0.15));border:2px solid #2ecc71;color:#2ecc71;}
+.result-banner.lose{background:linear-gradient(135deg,rgba(231,76,60,0.25),rgba(192,57,43,0.15));border:2px solid #e74c3c;color:#e74c3c;}
+.result-banner.draw{background:linear-gradient(135deg,rgba(240,192,64,0.25),rgba(212,160,48,0.15));border:2px solid #f0c040;color:#f0c040;}
+.result-banner .sub{font-size:0.85rem;font-weight:500;letter-spacing:1px;margin-top:5px;opacity:0.8;}
+.keys-hint{font-size:0.7rem;color:#555;margin-top:10px;letter-spacing:1px;}
+@media(max-width:500px){
+  .card{width:65px;height:95px;padding:5px;}
+  .card .top,.card .bottom{font-size:0.75rem;}
+  .card .center{font-size:1.4rem;}
+  h1{font-size:1.6rem;}
+}
+</style>
+</head>
+<body>
+<h1>BLACKJACK</h1>
+<div class="subtitle">TENTE CHEGAR A 21</div>
+
+<div class="scoreboard">
+  <div><div class="label">Vitorias</div><div class="val w" id="wins">0</div></div>
+  <div><div class="label">Derrotas</div><div class="val l" id="losses">0</div></div>
+  <div><div class="label">Empates</div><div class="val d" id="draws">0</div></div>
+</div>
+
+<div class="zone">
+  <div class="zone-title"><span>DEALER</span><span class="points" id="dealer-points">?</span></div>
+  <div class="cards" id="dealer-cards"></div>
+</div>
+
+<div class="zone">
+  <div class="zone-title"><span>VOCE</span><span class="points" id="player-points">0</span></div>
+  <div class="cards" id="player-cards"></div>
+</div>
+
+<div class="actions" id="actions"></div>
+<div class="result-banner" id="result"></div>
+<div class="keys-hint">H = Pedir | S = Parar | Enter = Nova rodada</div>
+
+<script>
+var suits = ["\u2665","\u2666","\u2663","\u2660"];
+var ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+var deck, playerHand, dealerHand, gameOver, wins=0, losses=0, draws=0;
+
+function createDeck(){
+  var d=[];
+  for(var i=0;i<suits.length;i++){
+    for(var j=0;j<ranks.length;j++){
+      d.push({rank:ranks[j],suit:suits[i]});
+    }
+  }
+  // shuffle
+  for(var k=d.length-1;k>0;k--){
+    var r=Math.floor(Math.random()*(k+1));
+    var tmp=d[k];d[k]=d[r];d[r]=tmp;
+  }
+  return d;
+}
+
+function cardVal(hand){
+  var total=0,aces=0;
+  for(var i=0;i<hand.length;i++){
+    var r=hand[i].rank;
+    if(r==="A"){aces++;total+=11;}
+    else if(r==="J"||r==="Q"||r==="K"){total+=10;}
+    else{total+=parseInt(r);}
+  }
+  while(total>21&&aces>0){total-=10;aces--;}
+  return total;
+}
+
+function isRed(card){return card.suit==="\u2665"||card.suit==="\u2666";}
+
+function renderCard(card,hidden){
+  var div=document.createElement("div");
+  div.className="card"+(hidden?" hidden-card":"")+((!hidden&&isRed(card))?" red":"");
+  var label=hidden?"":card.rank+card.suit;
+  div.innerHTML='<div class="top">'+(hidden?"":label)+'</div><div class="center">'+(hidden?"?":card.suit)+'</div><div class="bottom">'+(hidden?"":label)+'</div>';
+  return div;
+}
+
+function render(showAll){
+  var dc=document.getElementById("dealer-cards");
+  var pc=document.getElementById("player-cards");
+  dc.innerHTML="";pc.innerHTML="";
+  for(var i=0;i<dealerHand.length;i++){
+    dc.appendChild(renderCard(dealerHand[i],!showAll&&i===0));
+  }
+  for(var j=0;j<playerHand.length;j++){
+    pc.appendChild(renderCard(playerHand[j],false));
+  }
+  document.getElementById("player-points").textContent=cardVal(playerHand);
+  if(showAll){
+    document.getElementById("dealer-points").textContent=cardVal(dealerHand);
+  }else{
+    document.getElementById("dealer-points").textContent="?";
+  }
+}
+
+function updateScore(){
+  document.getElementById("wins").textContent=wins;
+  document.getElementById("losses").textContent=losses;
+  document.getElementById("draws").textContent=draws;
+}
+
+function showResult(title,sub,type){
+  var el=document.getElementById("result");
+  el.className="result-banner "+type;
+  el.innerHTML='<div>'+title+'</div><div class="sub">'+sub+'</div>';
+  el.style.display="block";
+}
+
+function hideResult(){document.getElementById("result").style.display="none";}
+
+function setActions(html){document.getElementById("actions").innerHTML=html;}
+
+function gameButtons(){
+  return '<button class="btn btn-hit" onclick="hit()">PEDIR (H)</button><button class="btn btn-stand" onclick="stand()">PARAR (S)</button>';
+}
+function newGameBtn(){
+  return '<button class="btn btn-new" onclick="startGame()">NOVA RODADA (Enter)</button>';
+}
+
+function startGame(){
+  deck=createDeck();
+  playerHand=[deck.pop(),deck.pop()];
+  dealerHand=[deck.pop(),deck.pop()];
+  gameOver=false;
+  hideResult();
+  render(false);
+
+  if(cardVal(playerHand)===21&&cardVal(dealerHand)===21){
+    render(true);showResult("EMPATE!","Ambos com Blackjack","draw");draws++;updateScore();setActions(newGameBtn());gameOver=true;return;
+  }
+  if(cardVal(playerHand)===21){
+    render(true);showResult("BLACKJACK!","Voce venceu!","win");wins++;updateScore();setActions(newGameBtn());gameOver=true;return;
+  }
+  if(cardVal(dealerHand)===21){
+    render(true);showResult("BLACKJACK DO DEALER","Voce perdeu!","lose");losses++;updateScore();setActions(newGameBtn());gameOver=true;return;
+  }
+  setActions(gameButtons());
+}
+
+function hit(){
+  if(gameOver)return;
+  playerHand.push(deck.pop());
+  render(false);
+  if(cardVal(playerHand)>21){
+    gameOver=true;render(true);
+    showResult("ESTOUROU!","Voce passou de 21","lose");
+    losses++;updateScore();setActions(newGameBtn());
+  }else if(cardVal(playerHand)===21){
+    stand();
+  }
+}
+
+function stand(){
+  if(gameOver)return;
+  gameOver=true;
+  render(true);
+  dealerPlay();
+}
+
+function dealerPlay(){
+  if(cardVal(dealerHand)<17){
+    setTimeout(function(){
+      dealerHand.push(deck.pop());
+      render(true);
+      dealerPlay();
+    },500);
+  }else{
+    finalize();
+  }
+}
+
+function finalize(){
+  var pv=cardVal(playerHand),dv=cardVal(dealerHand);
+  render(true);
+  if(dv>21){showResult("DEALER ESTOUROU!","Voce venceu! ("+pv+" vs "+dv+")","win");wins++;}
+  else if(pv>dv){showResult("VOCE VENCEU!",pv+" vs "+dv,"win");wins++;}
+  else if(dv>pv){showResult("DEALER VENCEU!",pv+" vs "+dv,"lose");losses++;}
+  else{showResult("EMPATE!","Ambos com "+pv,"draw");draws++;}
+  updateScore();
+  setActions(newGameBtn());
+}
+
+document.addEventListener("keydown",function(e){
+  if(gameOver&&e.key==="Enter"){startGame();return;}
+  if(!gameOver){
+    if(e.key==="h"||e.key==="H")hit();
+    if(e.key==="s"||e.key==="S")stand();
+  }
+});
+
+startGame();
+</script>
+</body>
+</html>
